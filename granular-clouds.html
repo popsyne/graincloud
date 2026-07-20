@@ -1370,6 +1370,7 @@ function exCloud(q, o={}){                    // emitter centered on a placed cl
   if(audio) c.nextTime=audio.currentTime;
   clouds.push(c); return c;
 }
+const PATCH_DIR='patches/';        // curated .json patches live here, beside the app
 const EXAMPLES={
   /* DIVISIONS indices: 1/1=6 · 1/2=9 · 1/4=12 · 1/4.=13 · 1/8=15 · 1/8T=17 · 1/16=18 · 1/16T=20 */
   rainday:{ build(X,Y){ bpm=88;              // soft intro: rhodes in the rain, roomy reverb
@@ -3079,10 +3080,11 @@ document.getElementById('demo').onclick=spawnNoise;
 document.getElementById('examples').addEventListener('change',e=>{
   const k=e.target.value; e.target.value='';        // reset to the placeholder either way
   if(!k) return;
-  if(k.startsWith('file:')){                        // curated .json patches served next to the
-    const f=k.slice(5);                             // app — fetched on pick, nothing embedded
+  if(k.startsWith('file:')){                        // curated .json patches in patches/ next to
+    const f=k.slice(5);                             // the app — fetched on pick, nothing embedded
     initAudio(); ensureRunning();
-    fetch(encodeURIComponent(f)).then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    fetch(PATCH_DIR+encodeURIComponent(f))          // encode the name only: keep the / a path sep
+      .then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
       .then(p=>{ if(loadPatch(p)){
           if(!running) toggleRun();
           else { const now=audio.currentTime; transportT0=now;
